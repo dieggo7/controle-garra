@@ -183,11 +183,6 @@ kbd{display:none;position:absolute;top:8px;right:10px;min-width:26px;padding:2px
 .o{color:var(--term-404)}.e{color:var(--term-evt)}.p{color:var(--term-acc)}
 
 /*3D*/
-.hdr{display:flex;align-items:center;gap:8px}
-.seg3{display:flex;background:var(--s2);border-radius:8px;padding:3px}
-.seg3[hidden]{display:none}
-.seg3 button{min-height:34px;min-width:46px;padding:0 10px;border-radius:6px;font-weight:800;font-size:.88rem;color:var(--mu);background:transparent}
-.seg3 button.on{background:var(--s3);color:var(--tx)}
 #c3d{display:none;width:100%;aspect-ratio:600/432;max-height:62vh;touch-action:none;cursor:grab}
 .cena.m3 #c3d{display:block}.cena.m3 svg{display:none}
 @media(max-width:900px){#c3d{max-height:46vh}}
@@ -230,7 +225,7 @@ kbd{display:none;position:absolute;top:8px;right:10px;min-width:26px;padding:2px
 
 <div class="grid">
   <section class="pn">
-    <div class="hd"><h2>Vista lateral • Braços</h2><div class="hdr"><div class="seg3" id="modo" hidden><button data-m="3">3D</button><button data-m="2">2D</button></div><span class="est" id="est" data-s="r">Sistema em repouso</span></div></div>
+    <div class="hd"><h2>Vista lateral • Braços</h2><span class="est" id="est" data-s="r">Sistema em repouso</span></div>
     <div class="cena">
       <canvas id="c3d" aria-label="Modelo 3D do braço hidráulico"></canvas>
       <div class="dica3d">Arraste para girar • pinça ou roda para zoom • toque duplo volta</div>
@@ -503,7 +498,7 @@ poll();
 <script>
 // ===== Vista 3D em WebGL puro (sem bibliotecas). Se o WebGL falhar, a página continua no desenho 2D. =====
 (()=>{
-const cv=$('c3d'),cena=cv.parentNode,md=$('modo'),PI=Math.PI,R=a=>a*PI/180;
+const cv=$('c3d'),cena=cv.parentNode,PI=Math.PI,R=a=>a*PI/180;
 let gl=null;try{gl=cv.getContext('webgl',{antialias:true})||cv.getContext('experimental-webgl')}catch(e){}
 if(!gl)return;
 try{
@@ -774,12 +769,11 @@ cv.addEventListener('pointerup',e=>{const o=pts.get(e.pointerId),tap=o&&Math.hyp
 cv.addEventListener('wheel',e=>{e.preventDefault();cam.z*=Math.exp(e.deltaY*.001);lim()},{passive:false});
 cv.addEventListener('dblclick',()=>Object.assign(cam,CAM0));
 
-// ---------- Alternância 3D / 2D ----------
-const modo=m=>{cena.classList.toggle('m3',m==3);md.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.m==m));try{localStorage.v=m}catch(e){}ultimo=''};
-md.onclick=e=>{const b=e.target.closest('button');if(b)modo(+b.dataset.m)};
-cv.addEventListener('webglcontextlost',()=>{modo(2);md.hidden=true});
-md.hidden=false;let v=3;try{if(localStorage.v=='2')v=2}catch(e){}modo(v);loop();
-}catch(err){console.warn('3D indisponível:',err);cena.classList.remove('m3');md.hidden=true}
+// Mantém a vista em 3D; o desenho 2D serve apenas como fallback automatico.
+const modo=()=>{cena.classList.add('m3');ultimo=''};
+cv.addEventListener('webglcontextlost',()=>cena.classList.remove('m3'));
+modo();loop();
+}catch(err){console.warn('3D indisponível:',err);cena.classList.remove('m3')}
 })();
 </script>
 <!--/3D-->
